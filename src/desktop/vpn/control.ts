@@ -296,7 +296,7 @@ export function findTunnelPids(): number[] {
   const pids: number[] = []
   for (const line of ps.stdout.split('\n')) {
     const match = line.trim().match(/^(\d+)\s+(.*)$/)
-    if (!match)
+    if (!match || !match[1] || !match[2])
       continue
     const pid = Number.parseInt(match[1], 10)
     // Never ourselves: this process's own argv mentions the CLI path whenever
@@ -526,7 +526,8 @@ export function readCoordinatorHealth(log: string): CoordinatorHealth {
 
   let start = 0
   for (let i = lines.length - 1; i >= 0; i--) {
-    if (RUN_START.test(lines[i])) {
+    const line = lines[i] ?? ''
+    if (RUN_START.test(line)) {
       start = i
       break
     }
@@ -534,10 +535,11 @@ export function readCoordinatorHealth(log: string): CoordinatorHealth {
 
   // Backwards from the end: whichever came last is the current state.
   for (let i = lines.length - 1; i >= start; i--) {
-    if (ANSWERING.test(lines[i]))
+    const line = lines[i] ?? ''
+    if (ANSWERING.test(line))
       return { reachable: true, message: null, detail: null }
-    if (WENT_QUIET.test(lines[i])) {
-      const detail = lines[i].replace(/^!\s*/, '')
+    if (WENT_QUIET.test(line)) {
+      const detail = line.replace(/^!\s*/, '')
       return {
         reachable: false,
         message: LOCAL_CAUSE.test(detail) ? MESSAGES.local : MESSAGES.remote,

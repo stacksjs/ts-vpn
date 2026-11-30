@@ -58,7 +58,7 @@ export interface TunnelInterface {
  * VPN deploy configures.
  */
 const TUNNEL_RANGES = ['100.64.0.0/10', '10.8.0.0/24'].map((cidr) => {
-  const [addr, prefix] = cidr.split('/')
+  const [addr = '', prefix = '0'] = cidr.split('/')
   const bits = Number.parseInt(prefix)
   const mask = bits === 0 ? 0 : (0xFFFFFFFF << (32 - bits)) >>> 0
   return { cidr, base: (ipToInt(addr) & mask) >>> 0, mask }
@@ -68,7 +68,8 @@ function ipToInt(address: string): number {
   const parts = address.split('.').map(Number)
   if (parts.length !== 4 || parts.some(n => !Number.isInteger(n) || n < 0 || n > 255))
     return -1
-  return (((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0)
+  const [a = 0, b = 0, c = 0, d = 0] = parts
+  return (((a << 24) | (b << 16) | (c << 8) | d) >>> 0)
 }
 
 export function inTunnelRange(address: string): boolean {
@@ -131,7 +132,7 @@ export function findCli(): string | null {
   for (const name of ['localtunnels', 'lt']) {
     const found = exec(`command -v ${name}`, { timeout: 2000 })
     if (found.ok && found.stdout)
-      return found.stdout.split('\n')[0].trim()
+      return (found.stdout.split('\n')[0] ?? '').trim()
   }
   return null
 }
@@ -170,7 +171,7 @@ export function readCore(refresh = false): VpnCore {
   const core: VpnCore = {
     available: true,
     cliPath,
-    version: version.ok ? version.stdout.split('\n')[0].trim() || null : null,
+    version: version.ok ? (version.stdout.split('\n')[0] ?? '').trim() || null : null,
     healthy,
     detail: healthy
       ? null
@@ -194,7 +195,7 @@ export function parseIfconfig(output: string): TunnelInterface[] {
 
   for (const line of output.split('\n')) {
     const header = line.match(/^(\w+):\s.*?mtu\s+(\d+)/)
-    if (header) {
+    if (header && header[1]) {
       current = { name: header[1], mtu: Number(header[2]) }
       continue
     }
@@ -202,7 +203,7 @@ export function parseIfconfig(output: string): TunnelInterface[] {
       continue
 
     const inet = line.match(/^\s*inet (\d+\.\d+\.\d+\.\d+)(?:\s+-->\s+(\d+\.\d+\.\d+\.\d+))?/)
-    if (!inet)
+    if (!inet || !inet[1])
       continue
 
     tunnels.push({
