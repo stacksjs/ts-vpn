@@ -1,0 +1,75 @@
+{
+  "name": "ts-vpn",
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Native WireGuard v1 VPN protocol engine, full-tunnel routing, kill switch, peer coordinator, and macOS desktop control plane built with Bun and Zig.",
+  "author": "Chris Breuer <chris@stacksjs.org>",
+  "license": "MIT",
+  "homepage": "https://github.com/stacksjs/ts-vpn#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stacksjs/ts-vpn.git"
+  },
+  "bugs": {
+    "url": "https://github.com/stacksjs/ts-vpn/issues"
+  },
+  "keywords": [
+    "vpn",
+    "wireguard",
+    "tunnel",
+    "kill-switch",
+    "networking",
+    "bun",
+    "zig",
+    "typescript",
+    "stacks"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    },
+    "./desktop": {
+      "types": "./dist/src/desktop/index.d.ts",
+      "import": "./dist/src/desktop/index.js"
+    }
+  },
+  "module": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "bin": {
+    "ts-vpn": "./dist/bin/cli.js"
+  },
+  "files": [
+    "README.md",
+    "dist",
+    "native/build.zig",
+    "native/src"
+  ],
+  "scripts": {
+    "build": "bun --bun run build.ts",
+    "build:native": "cd native && zig build",
+    "test:native": "cd native && zig build test",
+    "prepare": "test -f dist/src/index.js || bun --bun run build.ts",
+    "fresh": "bunx rimraf node_modules/ bun.lock && bun i",
+    "prepublishOnly": "bun --bun run build",
+    "test": "bun test",
+    "lint": "bunx --bun pickier .",
+    "lint:fix": "bunx --bun pickier . --fix",
+    "changelog": "bunx @stacksjs/logsmith --verbose",
+    "changelog:generate": "bunx @stacksjs/logsmith --output CHANGELOG.md",
+    "release": "bunx --bun @stacksjs/bumpx prompt --recursive",
+    "release:patch": "bunx --bun @stacksjs/bumpx patch --commit --tag --push --yes",
+    "release:minor": "bunx --bun @stacksjs/bumpx minor --commit --tag --push --yes",
+    "release:major": "bunx --bun @stacksjs/bumpx major --commit --tag --push --yes",
+    "typecheck": "bun --bun tsc --noEmit",
+    "format": "bunx --bun pickier . --format",
+    "format:fix": "bunx --bun pickier . --format --write"
+  },
+  "devDependencies": {
+    "better-dx": "^0.2.40",
+    "bun-plugin-dtsx": "^0.11.38"
+  },
+  "overrides": {
+    "typescript": "^7.0.2"
+  }
+}
