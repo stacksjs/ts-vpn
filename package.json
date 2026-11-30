@@ -1,7 +1,7 @@
 {
   "name": "ts-vpn",
   "type": "module",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Native WireGuard v1 VPN protocol engine, full-tunnel routing, kill switch, peer coordinator, and macOS desktop control plane built with Bun and Zig.",
   "author": "Chris Breuer <chris@stacksjs.org>",
   "license": "MIT",
